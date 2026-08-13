@@ -2,359 +2,774 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Subtracting Fractions from Whole Numbers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Subtract Fractions from Whole Numbers</title>
 <style>
   :root{
     --fg:#111;
+    --muted:#666;
     --bg:#fff;
-    --card:#f7f7f7;
+    --surface:#fff;
+    --soft:#f6f7f9;
+    --border:#d9dce1;
     --accent:#0b57d0;
-    --ok:#1b8f2e;
-    --bad:#c62828;
+    --accent-soft:#eaf2ff;
+    --ok:#187a2f;
+    --bad:#b42318;
+    --shadow:0 8px 24px rgba(0,0,0,.06);
   }
-  body{font-family: Arial, Helvetica, sans-serif; color:var(--fg); background:var(--bg); margin:0; padding:16px;}
-  h1{font-size:clamp(20px,3.2vw,28px); margin:4px 0 12px;}
-  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:8px 0;}
-  select,button,input{font-size:16px;}
-  button{padding:8px 14px; border:1px solid #bbb; background:#fff; border-radius:10px; cursor:pointer}
-  button:hover{border-color:#888}
-  .tag{padding:2px 8px; border-radius:999px; background:#eee; font-size:12px;}
-  footer{margin-top:24px; opacity:.8;}
 
-  /* Expression layout: big whole, centered stacked fraction with true bar */
-  .expr{display:inline-flex; align-items:center; gap:.45em; line-height:1;}
-  .expr .whole{font-size:1.3em; font-weight:600;}
-  .expr .minus{font-size:1.15em; margin:0 .05em;}
-  .fraction{display:inline-grid; grid-template-rows:auto auto; align-items:center; justify-items:center; font-size:.88em; line-height:1;}
-  .fraction .num,.fraction .den{padding:0 .15em}
-  .fraction .bar{width:100%; height:0; border-top:2px solid currentColor; transform:translateY(-1px)}
-  /* Make fraction bar at least as wide as widest child */
-  .fraction{min-width:calc(max(1ch, var(--fw, 1ch)));}
+  *{box-sizing:border-box}
 
-  /* Game area */
-  #gameArea{margin-top:12px; padding:16px; border:1px solid #ddd; border-radius:14px; background:#fff;}
-  #problem{font-size:clamp(26px,4.5vw,36px); margin:8px 0 10px;}
-  #answerInput{padding:8px 10px; width:200px; text-align:center; border-radius:10px; border:1px solid #bbb;}
-  #feedback{min-height:1.6em; font-weight:700; margin-top:8px;}
-  #feedback.ok{color:var(--ok)} #feedback.bad{color:var(--bad)}
-  #steps{margin:10px auto 0; text-align:left; max-width:560px; display:none; background:var(--card); padding:12px 14px; border-radius:12px;}
+  body{
+    margin:0;
+    padding:24px 16px;
+    font-family:Arial, Helvetica, sans-serif;
+    color:var(--fg);
+    background:var(--bg);
+  }
 
-  /* Worksheet */
-  #worksheetArea{display:none; margin-top:14px; padding:14px; border:1px solid #ddd; border-radius:14px; background:#fff;}
-  #wsInstr{margin:4px 0 10px;}
-  .columns{display:grid; gap:14px;}
-  @media (min-width: 980px){ .columns{grid-template-columns: repeat(3, 1fr);} }
-  @media (min-width: 640px) and (max-width: 979px){ .columns{grid-template-columns: repeat(2, 1fr);} }
-  @media (max-width: 639px){ .columns{grid-template-columns: 1fr;} }
+  .app{
+    width:min(900px, 100%);
+    margin:0 auto;
+  }
 
-  .col{display:flex; flex-direction:column; gap:12px;}
-  .card{border:1px solid #e2e2e2; border-radius:12px; padding:10px 12px; background:#fafafa; text-align:left;}
-  .card h3{margin:0 0 6px; font-size:16px;}
-  .card .q{font-size:20px;}
-  .card .a{margin-top:6px; display:none; font-weight:600;}
-  .card .btns{margin-top:8px;}
-  .hidden{display:none !important;}
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+    margin-bottom:18px;
+  }
 
-  /* Toggles */
-  .hi-contrast{ --bg:#000; --fg:#fff; --card:#0b0b0b; }
-  .hi-contrast button, .hi-contrast input, .hi-contrast select{background:#111; color:#fff; border-color:#666;}
-  .pill{padding:6px 10px; border-radius:999px; background:#f0f0f0; font-size:14px;}
+  h1{
+    margin:0;
+    font-size:clamp(24px, 4vw, 34px);
+    line-height:1.15;
+  }
 
-  /* A11y */
-  .sr{position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden;}
+  button, select, input{
+    font:inherit;
+  }
+
+  button{
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:var(--fg);
+    border-radius:10px;
+    padding:9px 14px;
+    cursor:pointer;
+  }
+
+  button:hover:not(:disabled){
+    border-color:#9ca3af;
+  }
+
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible{
+    outline:3px solid color-mix(in srgb, var(--accent) 25%, transparent);
+    outline-offset:2px;
+  }
+
+  button:disabled{
+    opacity:.55;
+    cursor:default;
+  }
+
+  .quiet-btn{
+    padding:7px 11px;
+    font-size:14px;
+    color:var(--muted);
+  }
+
+  .switcher,
+  .difficulty{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+
+  .switcher{
+    margin-bottom:10px;
+  }
+
+  .difficulty{
+    margin-bottom:18px;
+  }
+
+  .switcher button,
+  .difficulty button{
+    font-weight:700;
+  }
+
+  .switcher button[aria-pressed="true"],
+  .difficulty button[aria-pressed="true"]{
+    border-color:var(--accent);
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  .panel{
+    border:1px solid var(--border);
+    border-radius:16px;
+    background:var(--surface);
+    box-shadow:var(--shadow);
+  }
+
+  #practiceArea{
+    padding:clamp(20px, 4vw, 34px);
+    text-align:center;
+  }
+
+  #problem{
+    min-height:72px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:clamp(30px, 6vw, 46px);
+    margin:2px 0 22px;
+  }
+
+  .expr{
+    display:inline-flex;
+    align-items:center;
+    gap:.38em;
+    line-height:1;
+  }
+
+  .expr .whole{
+    font-weight:700;
+  }
+
+  .minus{
+    margin:0 .02em;
+  }
+
+  .fraction{
+    display:inline-grid;
+    grid-template-rows:auto auto auto;
+    justify-items:center;
+    align-items:center;
+    line-height:1;
+    vertical-align:middle;
+    min-width:1.2em;
+  }
+
+  .fraction .num,
+  .fraction .den{
+    padding:0 .14em;
+  }
+
+  .fraction .bar{
+    width:100%;
+    border-top:2px solid currentColor;
+    margin:.08em 0;
+  }
+
+  .answer-row{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+
+  #answerInput{
+    width:min(280px, 100%);
+    padding:11px 12px;
+    text-align:center;
+    border:1px solid var(--border);
+    border-radius:10px;
+    background:var(--surface);
+    color:var(--fg);
+  }
+
+  .primary{
+    border-color:var(--accent);
+    background:var(--accent);
+    color:#fff;
+    font-weight:700;
+  }
+
+  .primary:hover:not(:disabled){
+    border-color:var(--accent);
+    filter:brightness(.96);
+  }
+
+  .actions{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+
+  #feedback{
+    min-height:28px;
+    margin-top:18px;
+    font-weight:700;
+  }
+
+  #feedback.ok{color:var(--ok)}
+  #feedback.bad{color:var(--bad)}
+  #feedback.hint{color:var(--muted)}
+
+  #steps{
+    display:none;
+    max-width:560px;
+    margin:12px auto 0;
+    padding:12px 14px;
+    border-radius:12px;
+    background:var(--soft);
+    text-align:left;
+    line-height:1.55;
+  }
+
+  #steps .step-line + .step-line{
+    margin-top:4px;
+  }
+
+  #worksheetArea{
+    display:none;
+    padding:20px;
+  }
+
+  .worksheet-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:16px;
+  }
+
+  .worksheet-head p{
+    margin:0;
+    color:var(--muted);
+    line-height:1.45;
+  }
+
+  .worksheet-controls{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+
+  .worksheet-controls label{
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+
+  select{
+    padding:8px 10px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:var(--surface);
+    color:var(--fg);
+  }
+
+  .columns{
+    display:grid;
+    gap:14px;
+  }
+
+  .col{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .card{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    background:var(--soft);
+    text-align:left;
+  }
+
+  .card h3{
+    margin:0 0 7px;
+    font-size:15px;
+  }
+
+  .card .q{
+    font-size:21px;
+  }
+
+  .card .btns{
+    margin-top:10px;
+  }
+
+  .card .a{
+    display:none;
+    margin-top:8px;
+    font-weight:700;
+    line-height:1.45;
+  }
+
+  footer{
+    margin-top:18px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  .hidden{
+    display:none !important;
+  }
+
+  .sr{
+    position:absolute;
+    left:-9999px;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+  }
+
+  .hi-contrast{
+    --fg:#fff;
+    --muted:#d1d5db;
+    --bg:#000;
+    --surface:#0a0a0a;
+    --soft:#141414;
+    --border:#737373;
+    --accent:#8ab4ff;
+    --accent-soft:#102a50;
+    --ok:#72dc8b;
+    --bad:#ff8a80;
+    --shadow:none;
+  }
+
+  @media (min-width:980px){
+    .columns{grid-template-columns:repeat(3,1fr)}
+  }
+
+  @media (min-width:640px) and (max-width:979px){
+    .columns{grid-template-columns:repeat(2,1fr)}
+  }
+
+  @media (max-width:639px){
+    body{padding:16px 10px}
+    .topbar{align-items:center}
+    .difficulty button{flex:1 1 30%}
+    #practiceArea{padding:22px 14px}
+    .answer-row{align-items:stretch}
+    #answerInput{width:100%}
+    .answer-row .primary{width:100%}
+    #worksheetArea{padding:14px}
+    .columns{grid-template-columns:1fr}
+  }
+
+  @media print{
+    body{padding:0;background:#fff;color:#000}
+    .topbar,.switcher,.difficulty,footer{display:none !important}
+    body[data-view="worksheet"] #practiceArea{display:none !important}
+    body[data-view="worksheet"] #worksheetArea{display:block !important;border:none;box-shadow:none;padding:0}
+    body[data-view="worksheet"] .worksheet-controls,
+    body[data-view="worksheet"] .card .btns{display:none !important}
+    body[data-view="worksheet"] .worksheet-head{margin-bottom:10px}
+    body[data-view="worksheet"] .worksheet-head p{color:#000}
+    body[data-view="worksheet"] .card{background:#fff;border:1px solid #bbb;break-inside:avoid}
+    body[data-view="worksheet"] .card .a{display:none !important}
+    body[data-view="practice"] #worksheetArea{display:none !important}
+    body[data-view="practice"] #practiceArea{display:block !important;border:none;box-shadow:none}
+  }
 </style>
 </head>
-<body>
-  <h1>Subtract Fractions from Whole Numbers</h1>
-
-  <div class="row">
-    <label>Mode:
-      <select id="modeSelect" aria-label="Mode">
-        <option value="game">Game Mode</option>
-        <option value="worksheet">Worksheet Mode</option>
-      </select>
-    </label>
-    <label>Difficulty:
-      <select id="diffSelect" aria-label="Difficulty">
-        <option value="easy">🟢 Easy</option>
-        <option value="medium">🟡 Medium</option>
-        <option value="hard">🔴 Hard</option>
-        <option value="mixed">🎲 Mixed</option>
-      </select>
-    </label>
-    <button id="contrastBtn" aria-pressed="false" title="Toggle high contrast" onclick="toggleContrast()">High Contrast</button>
-    <span class="tag">Free Input</span>
+<body data-view="practice">
+<main class="app">
+  <div class="topbar">
+    <h1>Subtract Fractions from Whole Numbers</h1>
+    <button id="contrastBtn" class="quiet-btn" type="button" aria-pressed="false">High contrast</button>
   </div>
 
-  <!-- Game -->
-  <div id="gameArea" role="region" aria-label="Game area">
+  <div class="switcher" aria-label="Practice or worksheet">
+    <button type="button" data-view="practice" aria-pressed="true">Practice</button>
+    <button type="button" data-view="worksheet" aria-pressed="false">Worksheet</button>
+  </div>
+
+  <div class="difficulty" aria-label="Difficulty">
+    <button type="button" data-diff="foundation" aria-pressed="true">Foundation</button>
+    <button type="button" data-diff="core" aria-pressed="false">Core</button>
+    <button type="button" data-diff="challenge" aria-pressed="false">Challenge</button>
+  </div>
+
+  <section id="practiceArea" class="panel" aria-label="Practice area">
     <div id="problem" aria-live="polite"></div>
 
-    <div class="row">
-      <input id="answerInput" aria-label="Type your answer" placeholder="e.g., 5 2/3 or 17/3" />
-    </div>
-    <div class="row">
-      <button onclick="submitAnswer()">Submit (Enter)</button>
-      <button onclick="clearInput()">Clear (Esc)</button>
-      <button onclick="nextProblem()">Next</button>
+    <div class="answer-row">
+      <input
+        id="answerInput"
+        inputmode="text"
+        autocomplete="off"
+        aria-label="Type your answer"
+        placeholder="e.g. 5 2/3 or 17/3"
+      />
+      <button id="checkBtn" class="primary" type="button">Check</button>
     </div>
 
-    <div id="feedback" class="" aria-live="polite"></div>
+    <div class="actions">
+      <button id="clearBtn" type="button">Clear</button>
+      <button id="newBtn" type="button">New Problem</button>
+    </div>
+
+    <div id="feedback" aria-live="polite"></div>
     <div id="steps"></div>
-  </div>
+  </section>
 
-  <!-- Worksheet -->
-  <div id="worksheetArea" role="region" aria-label="Worksheet area">
-    <p id="wsInstr">Subtract the fractions from the whole numbers. You may answer as a fraction or mixed number. Reduced or unreduced is accepted.</p>
-    <div class="row">
-      <label>Set size:
-        <select id="wsSize" aria-label="Worksheet set size">
-          <option>5</option>
-          <option selected>10</option>
-          <option>15</option>
-        </select>
-      </label>
-      <button onclick="generateWorksheet()">Generate</button>
-      <button onclick="revealAll()">Reveal All</button>
-      <button onclick="hideAll()">Hide All</button>
-      <span class="pill">Layout: 1–5, 6–10, 11–15</span>
+  <section id="worksheetArea" class="panel" aria-label="Worksheet area">
+    <div class="worksheet-head">
+      <p>Subtract each fraction from the whole number. Fraction or mixed-number answers are accepted, reduced or unreduced.</p>
+      <div class="worksheet-controls">
+        <label for="wsSize">Questions
+          <select id="wsSize">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="15">15</option>
+          </select>
+        </label>
+        <button id="generateBtn" class="primary" type="button">Generate</button>
+        <button id="revealAllBtn" type="button">Reveal All</button>
+        <button id="hideAllBtn" type="button">Hide All</button>
+      </div>
     </div>
+
     <div id="columns" class="columns"></div>
-  </div>
+  </section>
 
   <footer>Created by Mr. McLean Math</footer>
-
   <div id="live" class="sr" aria-live="polite"></div>
+</main>
 
 <script>
-/* ---------- Math helpers ---------- */
-function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a||1;}
-function simplify(num,den){const g=gcd(num,den);return [num/g, den/g];}
+const DIFFICULTY = {
+  foundation: { wholeMin: 2, wholeMax: 10, denMin: 2, denMax: 6 },
+  core:       { wholeMin: 5, wholeMax: 15, denMin: 6, denMax: 12 },
+  challenge:  { wholeMin: 10, wholeMax: 30, denMin: 12, denMax: 30 }
+};
+
+const state = {
+  view: 'practice',
+  difficulty: 'foundation',
+  current: null,
+  evaluated: false
+};
+
+function gcd(a,b){
+  a=Math.abs(a);
+  b=Math.abs(b);
+  while(b){ [a,b]=[b,a%b]; }
+  return a || 1;
+}
+
+function simplify(num,den){
+  const g=gcd(num,den);
+  return [num/g, den/g];
+}
+
 function improperToMixed(num,den){
-  const whole=Math.floor(num/den), rem=num%den;
-  return rem===0? `${whole}` : `${whole} ${rem}/${den}`;
-}
-function randomInt(min,max){return Math.floor(Math.random()*(max-min+1))+min;}
-
-/* ---------- Rendering helpers ---------- */
-function fracHTML(n,d){
-  // width hint to make bar at least as wide as the widest part
-  const fw = Math.max(String(n).length, String(d).length)+'ch';
-  return `<span class="fraction" style="--fw:${fw}"><span class="num">${n}</span><span class="bar"></span><span class="den">${d}</span></span>`;
-}
-function exprHTML(W,n,d){
-  return `<span class="expr"><span class="whole">${W}</span><span class="minus">−</span>${fracHTML(n,d)}<span>= ?</span></span>`;
+  const whole=Math.floor(num/den);
+  const rem=num%den;
+  return rem===0 ? `${whole}` : `${whole} ${rem}/${den}`;
 }
 
-/* ---------- Problem generator ---------- */
+function randomInt(min,max){
+  return Math.floor(Math.random()*(max-min+1))+min;
+}
+
 function genProblem(diff){
-  let W,d;
-  if(diff==="easy"){ W=randomInt(2,10); d=randomInt(2,6); }
-  else if(diff==="medium"){ W=randomInt(5,15); d=randomInt(6,12); }
-  else if(diff==="hard"){ W=randomInt(10,30); d=randomInt(12,30); }
-  else { return genProblem(["easy","medium","hard"][randomInt(0,2)]); }
+  const c=DIFFICULTY[diff];
+  const W=randomInt(c.wholeMin,c.wholeMax);
+  const d=randomInt(c.denMin,c.denMax);
   const n=randomInt(1,d-1);
   return {W,n,d};
 }
 
-let current = null;
+function fracHTML(n,d){
+  return `<span class="fraction"><span class="num">${n}</span><span class="bar"></span><span class="den">${d}</span></span>`;
+}
 
-/* ---------- Game flow ---------- */
-function showProblem(){
-  const diff = document.getElementById('diffSelect').value;
-  current = genProblem(diff);
-  document.getElementById('problem').innerHTML = exprHTML(current.W, current.n, current.d);
-  document.getElementById('feedback').textContent='';
-  document.getElementById('feedback').className='';
-  document.getElementById('steps').style.display='none';
-  document.getElementById('answerInput').value='';
-  document.getElementById('answerInput').focus();
+function exprHTML(W,n,d,withEquals=true){
+  return `<span class="expr"><span class="whole">${W}</span><span class="minus">−</span>${fracHTML(n,d)}${withEquals ? '<span>= ?</span>' : ''}</span>`;
 }
 
 function parseAnswer(text){
-  const t = text.trim();
-  if(!t) return null;
-  // mixed: A b/c or A-b/c
-  if(t.includes(' ') || t.includes('-')){
-    const [whole, frac] = t.includes(' ') ? t.split(' ') : t.split('-');
-    const [n,d] = (frac||'').split('/');
-    const W = parseInt(whole,10), N = parseInt(n,10), D = parseInt(d,10);
-    if(Number.isFinite(W) && Number.isFinite(N) && Number.isFinite(D) && D!==0){
-      return [W*D+N, D];
-    }
-    return null;
+  const t=text.trim();
+  if(!t) return {kind:'blank'};
+
+  let m=t.match(/^(\d+)\s+(\d+)\s*\/\s*(\d+)$/);
+  if(!m){
+    m=t.match(/^(\d+)\s*-\s*(\d+)\s*\/\s*(\d+)$/);
   }
-  // fraction a/b
-  if(t.includes('/')){
-    const [n,d] = t.split('/');
-    const N=parseInt(n,10), D=parseInt(d,10);
-    if(Number.isFinite(N) && Number.isFinite(D) && D!==0) return [N,D];
-    return null;
+  if(m){
+    const W=Number(m[1]), N=Number(m[2]), D=Number(m[3]);
+    if(D===0 || N>=D) return {kind:'invalid'};
+    return {kind:'value', value:[W*D+N,D]};
   }
-  // whole number
-  const W = parseInt(t,10);
-  if(Number.isFinite(W)) return [W,1];
-  return null;
+
+  m=t.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if(m){
+    const N=Number(m[1]), D=Number(m[2]);
+    if(D===0) return {kind:'invalid'};
+    return {kind:'value', value:[N,D]};
+  }
+
+  if(/^\d+$/.test(t)){
+    return {kind:'value', value:[Number(t),1]};
+  }
+
+  return {kind:'invalid'};
 }
 
-function eqFrac(a,b){ return a[0]*b[1] === a[1]*b[0]; }
+function eqFrac(a,b){
+  return a[0]*b[1]===a[1]*b[0];
+}
+
+function getResult(prob){
+  const num=prob.W*prob.d-prob.n;
+  const den=prob.d;
+  const [sn,sd]=simplify(num,den);
+  return {num,den,sn,sd};
+}
+
+function announce(msg){
+  const live=document.getElementById('live');
+  live.textContent='';
+  setTimeout(()=>{ live.textContent=msg; },10);
+}
+
+function setFeedback(message,type=''){
+  const fb=document.getElementById('feedback');
+  fb.className=type;
+  fb.innerHTML=message;
+}
+
+function resetPracticeControls(){
+  state.evaluated=false;
+  const input=document.getElementById('answerInput');
+  const check=document.getElementById('checkBtn');
+  const clear=document.getElementById('clearBtn');
+  input.disabled=false;
+  check.disabled=false;
+  clear.disabled=false;
+  input.value='';
+  setFeedback('');
+  const steps=document.getElementById('steps');
+  steps.style.display='none';
+  steps.innerHTML='';
+  input.focus();
+}
+
+function showProblem(){
+  state.current=genProblem(state.difficulty);
+  document.getElementById('problem').innerHTML=
+    exprHTML(state.current.W,state.current.n,state.current.d);
+  resetPracticeControls();
+}
+
+function showSteps(result){
+  const p=state.current;
+  const steps=document.getElementById('steps');
+  const start=`${p.W} = ${fracHTML(p.W*p.d,p.d)}`;
+  const subtraction=`${fracHTML(p.W*p.d,p.d)} − ${fracHTML(p.n,p.d)} = ${fracHTML(result.num,result.den)}`;
+
+  let finalLine='';
+  if(result.sn!==result.num || result.sd!==result.den){
+    finalLine=`Simplified: ${fracHTML(result.sn,result.sd)} = ${improperToMixed(result.sn,result.sd)}`;
+  }else{
+    finalLine=`As a mixed number: ${improperToMixed(result.sn,result.sd)}`;
+  }
+
+  steps.innerHTML=`
+    <div class="step-line">${start}</div>
+    <div class="step-line">${subtraction}</div>
+    <div class="step-line">${finalLine}</div>
+  `;
+  steps.style.display='block';
+}
 
 function submitAnswer(){
-  const raw = document.getElementById('answerInput').value;
-  const parsed = parseAnswer(raw);
-  if(!parsed){ announce('Invalid answer format. Use a/b or A b/c.'); return; }
+  if(state.view!=='practice' || state.evaluated || !state.current) return;
 
-  const numRes = current.W*current.d - current.n;
-  const denRes = current.d;
+  const input=document.getElementById('answerInput');
+  const parsed=parseAnswer(input.value);
 
-  const unreducedImp = [numRes, denRes];
-  const unreducedMix = improperToMixed(numRes, denRes);
+  if(parsed.kind==='blank'){
+    setFeedback('Enter an answer.','hint');
+    announce('Enter an answer');
+    input.focus();
+    return;
+  }
 
-  const [sn, sd] = simplify(numRes, denRes);
-  const reducedImp = [sn, sd];
-  const reducedMix = improperToMixed(sn, sd);
+  if(parsed.kind==='invalid'){
+    setFeedback('Use a fraction or mixed number, such as 17/3 or 5 2/3.','hint');
+    announce('Check the answer format');
+    input.focus();
+    return;
+  }
 
-  const correct = eqFrac(parsed, unreducedImp);
+  const result=getResult(state.current);
+  const correct=eqFrac(parsed.value,[result.num,result.den]);
 
-  const fb = document.getElementById('feedback');
-  const bothUnred = `${fracHTML(unreducedImp[0], unreducedImp[1])} (${unreducedMix})`;
-  const bothRed   = `${fracHTML(reducedImp[0], reducedImp[1])} (${reducedMix})`;
+  state.evaluated=true;
+  input.disabled=true;
+  document.getElementById('checkBtn').disabled=true;
+  document.getElementById('clearBtn').disabled=true;
 
   if(correct){
-    fb.className='ok';
-    fb.innerHTML = `✔ Correct! ${bothRed}${(sn!==numRes || sd!==denRes) ? ` • also acceptable (unreduced): ${bothUnred}`:''}`;
+    setFeedback('✔ Correct!','ok');
     announce('Correct');
   }else{
-    fb.className='bad';
-    fb.innerHTML = `✖ Incorrect. Correct: ${bothRed}${(sn!==numRes || sd!==denRes) ? ` • unreduced: ${bothUnred}`:''}`;
-    showSteps(numRes, denRes, sn, sd);
+    const mixed=improperToMixed(result.sn,result.sd);
+    setFeedback(`✖ Incorrect. Correct answer: ${mixed} or ${result.sn}/${result.sd}.`,'bad');
+    showSteps(result);
     announce('Incorrect');
   }
 }
 
-function showSteps(numRes, denRes, sn, sd){
-  const steps = document.getElementById('steps');
-  steps.innerHTML = `
-    <div><strong>Steps</strong></div>
-    <ol>
-      <li>Match denominators: ${current.W} = ${fracHTML(current.W*current.d, current.d)}</li>
-      <li>Subtract numerators: ${current.W*current.d}/${current.d} − ${current.n}/${current.d} = ${numRes}/${denRes}</li>
-      <li>Simplify by GCD → ${fracHTML(sn, sd)}</li>
-      <li>Mixed number: ${improperToMixed(sn, sd)}</li>
-    </ol>`;
-  steps.style.display='block';
+function clearInput(){
+  if(state.view!=='practice' || state.evaluated) return;
+  const input=document.getElementById('answerInput');
+  input.value='';
+  setFeedback('');
+  input.focus();
 }
-function nextProblem(){ showProblem(); }
-function clearInput(){ const i=document.getElementById('answerInput'); i.value=''; i.focus(); }
 
-/* ---------- Worksheet mode ---------- */
+function selectDifficulty(diff){
+  state.difficulty=diff;
+  document.querySelectorAll('[data-diff]').forEach(btn=>{
+    btn.setAttribute('aria-pressed',(btn.dataset.diff===diff).toString());
+  });
+
+  if(state.view==='practice'){
+    showProblem();
+  }
+}
+
+function setView(view){
+  state.view=view;
+  document.body.dataset.view=view;
+  document.querySelectorAll('[data-view]').forEach(btn=>{
+    btn.setAttribute('aria-pressed',(btn.dataset.view===view).toString());
+  });
+
+  const practice=document.getElementById('practiceArea');
+  const worksheet=document.getElementById('worksheetArea');
+
+  if(view==='worksheet'){
+    practice.style.display='none';
+    worksheet.style.display='block';
+    if(!document.getElementById('columns').children.length){
+      generateWorksheet();
+    }
+  }else{
+    worksheet.style.display='none';
+    practice.style.display='block';
+    showProblem();
+  }
+}
+
 function generateWorksheet(){
-  const columns = document.getElementById('columns');
-  columns.innerHTML = '';
-  const size = parseInt(document.getElementById('wsSize').value, 10);
-  const diff = document.getElementById('diffSelect').value;
+  const columns=document.getElementById('columns');
+  columns.innerHTML='';
 
-  // Decide column count like 1–5, 6–10, 11–15
-  let colCount = 1;
-  if(size >= 11) colCount = 3;
-  else if(size >= 6) colCount = 2;
+  const size=Number(document.getElementById('wsSize').value);
+  let colCount=1;
+  if(size>=11) colCount=3;
+  else if(size>=6) colCount=2;
 
-  // Create column containers
-  const colEls = [];
+  const colEls=[];
   for(let c=0;c<colCount;c++){
-    const col = document.createElement('div');
+    const col=document.createElement('div');
     col.className='col';
     columns.appendChild(col);
     colEls.push(col);
   }
 
-  // How many rows per column
-  const rowsPerCol = Math.ceil(size / colCount);
+  const rowsPerCol=Math.ceil(size/colCount);
 
-  // Build problems in order and distribute by column chunk
   for(let i=1;i<=size;i++){
-    const prob = genProblem(diff);
-    const numRes = prob.W*prob.d - prob.n;
-    const denRes = prob.d;
-    const [sn, sd] = simplify(numRes, denRes);
+    const prob=genProblem(state.difficulty);
+    const result=getResult(prob);
+    const reducedFraction=`${result.sn}/${result.sd}`;
+    const mixed=improperToMixed(result.sn,result.sd);
 
-    const unreduced = `${fracHTML(numRes, denRes)} (${improperToMixed(numRes, denRes)})`;
-    const reduced = `${fracHTML(sn, sd)} (${improperToMixed(sn, sd)})`;
-    const answerHTML = (sn!==numRes || sd!==denRes)
-      ? `${reduced} • unreduced: ${unreduced}`
-      : `${reduced}`;
+    let answerHTML=`${mixed} or ${reducedFraction}`;
+    if(result.sn!==result.num || result.sd!==result.den){
+      answerHTML+=` <span style="font-weight:400">• unreduced: ${result.num}/${result.den}</span>`;
+    }
 
-    const card = document.createElement('div');
+    const card=document.createElement('div');
     card.className='card';
-    card.innerHTML = `
+    card.innerHTML=`
       <h3>${i}.</h3>
-      <div class="q">${exprHTML(prob.W, prob.n, prob.d).replace('= ?', '')}</div>
-      <div class="btns">
-        <button aria-expanded="false">Reveal</button>
-      </div>
+      <div class="q">${exprHTML(prob.W,prob.n,prob.d,false)}</div>
+      <div class="btns"><button type="button" aria-expanded="false">Reveal</button></div>
       <div class="a">${answerHTML}</div>
     `;
-    // Per-card reveal
-    const btn = card.querySelector('button');
-    const ans = card.querySelector('.a');
-    btn.addEventListener('click', ()=>{
-      const showing = ans.style.display === 'block';
-      ans.style.display = showing ? 'none' : 'block';
-      btn.textContent = showing ? 'Reveal' : 'Hide';
-      btn.setAttribute('aria-expanded', (!showing).toString());
+
+    const btn=card.querySelector('button');
+    const ans=card.querySelector('.a');
+    btn.addEventListener('click',()=>{
+      const showing=ans.style.display==='block';
+      ans.style.display=showing ? 'none' : 'block';
+      btn.textContent=showing ? 'Reveal' : 'Hide';
+      btn.setAttribute('aria-expanded',(!showing).toString());
     });
 
-    // Place in correct column
-    const colIndex = Math.floor((i-1)/rowsPerCol); // 0,1,2 -> blocks of 1–5, 6–10, 11–15
+    const colIndex=Math.floor((i-1)/rowsPerCol);
     colEls[Math.min(colIndex,colEls.length-1)].appendChild(card);
   }
 }
-function revealAll(){ document.querySelectorAll('#columns .card .a').forEach(el=>{el.style.display='block'}); document.querySelectorAll('#columns .card button').forEach(b=>b.textContent='Hide'); }
-function hideAll(){ document.querySelectorAll('#columns .card .a').forEach(el=>{el.style.display='none'}); document.querySelectorAll('#columns .card button').forEach(b=>b.textContent='Reveal'); }
 
-/* ---------- Mode switching & toggles ---------- */
-document.getElementById('modeSelect').addEventListener('change', ()=>{
-  const m = document.getElementById('modeSelect').value;
-  const game = document.getElementById('gameArea');
-  const ws = document.getElementById('worksheetArea');
-  if(m==='worksheet'){ game.style.display='none'; ws.style.display='block'; }
-  else{ ws.style.display='none'; game.style.display='block'; showProblem(); }
-});
-function toggleContrast(){
-  const pressed = document.body.classList.toggle('hi-contrast');
-  document.getElementById('contrastBtn').setAttribute('aria-pressed', pressed ? 'true' : 'false');
+function setAllAnswers(show){
+  document.querySelectorAll('#columns .card').forEach(card=>{
+    const ans=card.querySelector('.a');
+    const btn=card.querySelector('button');
+    ans.style.display=show ? 'block' : 'none';
+    btn.textContent=show ? 'Hide' : 'Reveal';
+    btn.setAttribute('aria-expanded',show.toString());
+  });
 }
 
-/* ---------- Keyboard shortcuts ---------- */
-document.addEventListener('keydown', (e)=>{
-  if(e.key==='Enter'){ submitAnswer(); }
-  if(e.key==='Escape'){ clearInput(); }
+function toggleContrast(){
+  const pressed=document.body.classList.toggle('hi-contrast');
+  const btn=document.getElementById('contrastBtn');
+  btn.setAttribute('aria-pressed',pressed.toString());
+}
+
+document.querySelectorAll('[data-view]').forEach(btn=>{
+  btn.addEventListener('click',()=>setView(btn.dataset.view));
 });
 
-/* ---------- Live region helper ---------- */
-function announce(msg){ const live=document.getElementById('live'); live.textContent=''; setTimeout(()=>live.textContent=msg, 10); }
+document.querySelectorAll('[data-diff]').forEach(btn=>{
+  btn.addEventListener('click',()=>selectDifficulty(btn.dataset.diff));
+});
 
-/* ---------- Dev tests (hidden, enable with ?dev=1) ---------- */
-(function dev(){
-  const params=new URLSearchParams(location.search);
-  if(!params.get('dev')) return;
-  const tests=[];
-  // 1) Parse mixed with space
-  tests.push(JSON.stringify(parseAnswer('5 1/3')) === JSON.stringify([16,3]));
-  // 2) Parse mixed with hyphen
-  tests.push(JSON.stringify(parseAnswer('5-1/3')) === JSON.stringify([16,3]));
-  // 3) Accept unreduced equal
-  tests.push(eqFrac([80,15],[16,3]) === true);
-  // 4) Generator constraints
-  for(let i=0;i<100;i++){ const p=genProblem('mixed'); tests.push(p.n>0 && p.n<p.d && p.d>=2); }
-  // 5) Simplify correctness
-  tests.push(JSON.stringify(simplify(18,24))===JSON.stringify([3,4]));
-  // Report in console
-  console.log('DEV TESTS:', tests.every(Boolean)?'✅ PASS':'❌ FAIL', tests);
-})();
+document.getElementById('checkBtn').addEventListener('click',submitAnswer);
+document.getElementById('clearBtn').addEventListener('click',clearInput);
+document.getElementById('newBtn').addEventListener('click',showProblem);
+document.getElementById('contrastBtn').addEventListener('click',toggleContrast);
+document.getElementById('generateBtn').addEventListener('click',generateWorksheet);
+document.getElementById('revealAllBtn').addEventListener('click',()=>setAllAnswers(true));
+document.getElementById('hideAllBtn').addEventListener('click',()=>setAllAnswers(false));
 
-/* ---------- Init ---------- */
+document.addEventListener('keydown',e=>{
+  if(state.view!=='practice') return;
+
+  if(e.key==='Enter'){
+    e.preventDefault();
+    submitAnswer();
+  }
+
+  if(e.key==='Escape'){
+    e.preventDefault();
+    clearInput();
+  }
+});
+
 showProblem();
 </script>
 </body>
